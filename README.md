@@ -54,6 +54,29 @@ The Jacobian $J = \partial f / \partial q$ tells how each joint moves the hand: 
 
 ![Solver comparison](docs/solvers.png)
 
+## Workspace map: which points can the arm touch?
+
+`examples/workspace_map.py` makes the arm try to touch every point of a 2 m × 2 m grid at 10 cm resolution (441 points), with the robot base at the centre:
+
+- 🟢 **green**: reachable in a normal pose
+- 🟡 **yellow**: reachable only in a (near) singular pose, with the arm fully stretched or folded so the Jacobian loses rank
+- 🔴 **red**: cannot be reached
+
+![Workspace sweep](docs/workspace.gif)
+
+Set the number of links and their lengths at the top of the script (`LINK_LENGTHS = [0.7, 0.5]`), or on the command line:
+
+```bash
+python examples/workspace_map.py                       # 2-link arm, 0.7 m + 0.5 m
+python examples/workspace_map.py --links 0.5 0.4 0.3   # 3-link arm
+python examples/workspace_map.py --resolution 0.05     # 5 cm grid
+python examples/workspace_map.py --no-gif --show       # final map in a window, no animation
+```
+
+Other settings in the script: `AREA_SIZE`, `BASE`, `TOUCH_TOL` (2 mm), `SINGULAR_TOL` (smallest singular value of J, 0.15 m/rad) and `RESTARTS` (random initial guesses tried before a point is marked red).
+
+Note that two solutions (elbow up / down) is **not** a singularity: almost every reachable point of a 2-link arm has two solutions. Singular poses are the ones where the arm cannot move its tip in some direction, which happens at the edges of the workspace.
+
 ## Repository layout
 
 ```
@@ -62,10 +85,11 @@ ik/
                          # Jacobian transpose, pseudo-inverse, damped least squares, CCD
 examples/
   compare_solvers.py     # convergence comparison + tracking animation
+  workspace_map.py       # grid sweep: reachable / singular / unreachable points
 docs/
   ik_diagram.svg         # the explanatory diagram
   make_diagram.py        # regenerates the diagram
-  solvers.png / demo.gif
+  solvers.png / demo.gif / workspace_map.png / workspace.gif
 tests/
   test_ik.py
 ```

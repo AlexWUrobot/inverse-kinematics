@@ -52,6 +52,10 @@ class PlanarArm:
         r = p[-1] - p[:-1]                     # [n, 2] joint -> tip
         return np.stack([-r[:, 1], r[:, 0]])   # [2, n]
 
+    def min_singular_value(self, q: np.ndarray) -> float:
+        """Smallest singular value of J [m/rad]. 0 means singular (arm stretched/folded)."""
+        return float(np.linalg.svd(self.jacobian(q), compute_uv=False)[-1])
+
     def clamp(self, q: np.ndarray) -> np.ndarray:
         if self.limits is None:
             return q

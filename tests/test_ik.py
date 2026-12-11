@@ -39,3 +39,10 @@ def test_numerical_solvers_reach_target(name):
     res = SOLVERS[name](arm, target, np.full(4, 0.2), tol=1e-3, max_iter=2000)
     assert res.success, (name, res.error)
     assert np.linalg.norm(arm.fk(res.q) - target) < 1e-3
+
+
+def test_singularity_when_stretched_or_folded():
+    arm = PlanarArm([0.7, 0.5])
+    assert arm.min_singular_value(np.array([0.4, 0.0])) < 1e-9        # stretched
+    assert arm.min_singular_value(np.array([0.4, np.pi])) < 1e-9      # folded
+    assert arm.min_singular_value(np.array([0.4, 1.2])) > 0.15        # normal pose

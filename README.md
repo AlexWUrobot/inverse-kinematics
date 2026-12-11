@@ -16,9 +16,9 @@ A small, readable NumPy implementation of **inverse kinematics (IK)** for robot 
 With link lengths $l_1, l_2$ and target $(x, y)$:
 
 $$\cos\theta_2 = \frac{x^2 + y^2 - l_1^2 - l_2^2}{2 l_1 l_2}, \qquad
-\theta_2 = \operatorname{atan2}\!\left(\pm\sqrt{1-\cos^2\theta_2},\ \cos\theta_2\right)$$
+\theta_2 = \mathrm{atan2}\!\left(\pm\sqrt{1-\cos^2\theta_2},\ \cos\theta_2\right)$$
 
-$$\theta_1 = \operatorname{atan2}(y, x) - \operatorname{atan2}(l_2 \sin\theta_2,\ l_1 + l_2\cos\theta_2)$$
+$$\theta_1 = \mathrm{atan2}(y, x) - \mathrm{atan2}(l_2 \sin\theta_2,\ l_1 + l_2\cos\theta_2)$$
 
 The $\pm$ gives the elbow-up and elbow-down solutions. If $|\cos\theta_2| > 1$, the target is out of reach.
 

@@ -75,7 +75,26 @@ python examples/workspace_map.py --no-gif --show       # final map in a window, 
 
 Other settings in the script: `AREA_SIZE`, `BASE`, `TOUCH_TOL` (2 mm), `SINGULAR_TOL` (smallest singular value of J, 0.15 m/rad) and `RESTARTS` (random initial guesses tried before a point is marked red).
 
-Note that two solutions (elbow up / down) is **not** a singularity: almost every reachable point of a 2-link arm has two solutions. Singular poses are the ones where the arm cannot move its tip in some direction, which happens at the edges of the workspace.
+### Why robots avoid singularities
+
+A singularity is a pose where the Jacobian $J$ loses rank, for a planar arm when it is fully stretched or fully folded. Robots should avoid working there because:
+
+1. **A direction of motion is lost.** A fully stretched arm cannot move its tip further outward or inward along the arm; it can only move sideways.
+2. **Joint speeds blow up.** IK computes $\Delta q = J^{-1} \Delta x$. Near a singularity $J^{-1}$ becomes huge, so a tiny tip motion needs very fast joint motion. That can exceed motor limits and make the arm jerk.
+3. **Numerical IK becomes unstable.** The pseudo-inverse diverges, which is why damped least squares adds the damping term $\lambda$.
+4. **Control gets worse.** Position and force are hard to control accurately in the lost direction.
+
+**Two solutions is not a singularity.** Almost every reachable point of a 2-link arm has two solutions (elbow up and elbow down), and an arm with 3 or more links has infinitely many. The two ideas are connected, though: to switch from elbow up to elbow down, $\theta_2$ must pass through $0$ (stretched) or $\pi$ (folded), so the arm **must pass through a singularity**.
+
+### Reading the map
+
+| Color | Meaning | In practice |
+|---|---|---|
+| 🟢 Green | Reachable in a normal pose | Safe working area |
+| 🟡 Yellow | Reachable only fully stretched or folded | **Reachable, but avoid**: don't place tasks here |
+| 🔴 Red | Unreachable | Outside the workspace |
+
+In real designs the safe area is usually chosen more conservatively than the green region. Raising `SINGULAR_TOL` (for example to `0.3`) widens the yellow band so it also marks points that are *close to* a singularity.
 
 ## Repository layout
 

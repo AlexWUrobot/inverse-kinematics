@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1870" viewBox="0 0 1200 1870" font-family="Helvetica, Arial, sans-serif"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs><rect width="1200" height="1870" fill="#fff"/>
+<text x="40.0" y="52.0" font-size="30" font-weight="bold" fill="#1f2328" text-anchor="start">Inverse Kinematics (IK) — how a robot arm finds its joint angles</text>
+<text x="40.0" y="80.0" font-size="16" font-weight="normal" fill="#57606a" text-anchor="start">Forward kinematics asks “where is the hand?”. Inverse kinematics asks “how do I bend the joints to put the hand there?”</text>
+<text x="40.0" y="130.0" font-size="21" font-weight="bold" fill="#2c7be0" text-anchor="start">1 · Forward vs. inverse kinematics</text>
+<rect x="40" y="150" width="330" height="150" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="60.0" y="184.0" font-size="18" font-weight="bold" fill="#1f2328" text-anchor="start">Joint space  q</text>
+<text x="60.0" y="214.0" font-size="14.5" font-weight="normal" fill="#1f2328" text-anchor="start">q = (θ₁, θ₂, …, θₙ)</text>
+<text x="60.0" y="237.0" font-size="14.5" font-weight="normal" fill="#1f2328" text-anchor="start">what the motors control</text>
+<text x="60.0" y="260.0" font-size="14.5" font-weight="normal" fill="#1f2328" text-anchor="start">e.g. encoder angles</text>
+<rect x="830" y="150" width="330" height="150" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="850.0" y="184.0" font-size="18" font-weight="bold" fill="#1f2328" text-anchor="start">Task space  x</text>
+<text x="850.0" y="214.0" font-size="14.5" font-weight="normal" fill="#1f2328" text-anchor="start">x = (x, y, z, orientation)</text>
+<text x="850.0" y="237.0" font-size="14.5" font-weight="normal" fill="#1f2328" text-anchor="start">where the hand / tool is</text>
+<text x="850.0" y="260.0" font-size="14.5" font-weight="normal" fill="#1f2328" text-anchor="start">what the task specifies</text>
+<line x1="378.0" y1="198.0" x2="822.0" y2="198.0" stroke="#2ca02c" stroke-width="3" stroke-opacity="1.0" stroke-linecap="round" marker-end="url(#ah)"/>
+<text x="600.0" y="186.0" font-size="16" font-weight="bold" fill="#2ca02c" text-anchor="middle">Forward kinematics:  x = f(q)</text>
+<line x1="822.0" y1="258.0" x2="378.0" y2="258.0" stroke="#d62728" stroke-width="3" stroke-opacity="1.0" stroke-linecap="round" marker-end="url(#ah)"/>
+<text x="600.0" y="246.0" font-size="16" font-weight="bold" fill="#d62728" text-anchor="middle">Inverse kinematics:  q = f⁻¹(x*)</text>
+<text x="600.0" y="286.0" font-size="13" font-weight="normal" fill="#57606a" text-anchor="middle" font-style="italic">hard: nonlinear (sin/cos), may have 0, 1, 2 … ∞ solutions</text>
+<text x="600.0" y="222.0" font-size="13" font-weight="normal" fill="#57606a" text-anchor="middle" font-style="italic">easy &amp; unique → chain the link transforms</text>
+<text x="40.0" y="355.0" font-size="21" font-weight="bold" fill="#2c7be0" text-anchor="start">2 · Analytic (closed-form) IK for a 2-link arm</text>
+<rect x="40" y="373" width="560" height="380" rx="10" fill="#fbfcfd" stroke="#d0d7de" stroke-width="1.5"/>
+<clipPath id="c2"><rect x="40" y="373" width="560" height="380" rx="10"/></clipPath><g clip-path="url(#c2)">
+<circle cx="150.0" cy="693.0" r="206.5" fill="none" stroke="#c8d1da" stroke-width="1.5" opacity="1.0" stroke-dasharray="5 5"/>
+<circle cx="150.0" cy="693.0" r="29.5" fill="none" stroke="#c8d1da" stroke-width="1.5" opacity="1.0" stroke-dasharray="5 5"/>
+<text x="356.1" y="641.9" font-size="12" font-weight="normal" fill="#57606a" text-anchor="start">max reach l₁+l₂</text>
+</g>
+<rect x="128" y="699" width="44" height="12" fill="#57606a"/>
+<line x1="150.0" y1="693.0" x2="264.1" y2="663.0" stroke="#e08a2c" stroke-width="6" stroke-opacity="0.55" stroke-linecap="round"/>
+<line x1="264.1" y1="663.0" x2="273.9" y2="575.0" stroke="#e08a2c" stroke-width="6" stroke-opacity="0.55" stroke-linecap="round"/>
+<circle cx="150.0" cy="693.0" r="6.5" fill="#fff" stroke="#e08a2c" stroke-width="2.5" opacity="0.55"/>
+<circle cx="264.1" cy="663.0" r="6.5" fill="#fff" stroke="#e08a2c" stroke-width="2.5" opacity="0.55"/>
+<circle cx="273.9" cy="575.0" r="5.0" fill="#e08a2c" stroke="none" stroke-width="1.5" opacity="0.55"/>
+<line x1="150.0" y1="693.0" x2="185.6" y2="580.5" stroke="#2c7be0" stroke-width="7" stroke-opacity="1.0" stroke-linecap="round"/>
+<line x1="185.6" y1="580.5" x2="273.9" y2="575.0" stroke="#2c7be0" stroke-width="7" stroke-opacity="1.0" stroke-linecap="round"/>
+<circle cx="150.0" cy="693.0" r="6.5" fill="#fff" stroke="#2c7be0" stroke-width="2.5" opacity="1.0"/>
+<circle cx="185.6" cy="580.5" r="6.5" fill="#fff" stroke="#2c7be0" stroke-width="2.5" opacity="1.0"/>
+<circle cx="273.9" cy="575.0" r="5.0" fill="#2c7be0" stroke="none" stroke-width="1.5" opacity="1.0"/>
+<line x1="150.0" y1="693.0" x2="273.9" y2="575.0" stroke="#57606a" stroke-width="1.5" stroke-opacity="1.0" stroke-linecap="round" stroke-dasharray="6 5"/>
+<line x1="150.0" y1="693.0" x2="214.9" y2="693.0" stroke="#57606a" stroke-width="1.5" stroke-opacity="1.0" stroke-linecap="round"/>
+<path d="M195.0,693.0 A45,45 0 0 0 163.6,650.1" fill="none" stroke="#2c7be0" stroke-width="2.5"/>
+<text x="202.0" y="685.0" font-size="16" font-weight="bold" fill="#2c7be0" text-anchor="start">θ₁</text>
+<line x1="185.6" y1="580.5" x2="198.0" y2="541.1" stroke="#57606a" stroke-width="1.5" stroke-opacity="1.0" stroke-linecap="round" stroke-dasharray="6 5"/>
+<path d="M219.5,578.4 A34,34 0 0 0 195.8,548.1" fill="none" stroke="#2c7be0" stroke-width="2.5"/>
+<text x="215.6" y="554.5" font-size="16" font-weight="bold" fill="#2c7be0" text-anchor="start">θ₂</text>
+<text x="143.8" y="638.7" font-size="16" font-weight="bold" fill="#1f2328" text-anchor="start">l₁</text>
+<text x="235.7" y="595.7" font-size="16" font-weight="bold" fill="#1f2328" text-anchor="start">l₂</text>
+<circle cx="273.9" cy="575.0" r="13.0" fill="none" stroke="#d62728" stroke-width="2.5" opacity="1.0"/>
+<line x1="255.9" y1="575.0" x2="291.9" y2="575.0" stroke="#d62728" stroke-width="2" stroke-opacity="1.0" stroke-linecap="round"/>
+<line x1="273.9" y1="557.0" x2="273.9" y2="593.0" stroke="#d62728" stroke-width="2" stroke-opacity="1.0" stroke-linecap="round"/>
+<text x="293.9" y="561.0" font-size="14" font-weight="bold" fill="#d62728" text-anchor="start">target (x, y)</text>
+<text x="233.1" y="653.8" font-size="15" font-weight="bold" fill="#57606a" text-anchor="start" font-style="italic">r</text>
+<line x1="58.0" y1="396.0" x2="88.0" y2="396.0" stroke="#2c7be0" stroke-width="6" stroke-opacity="1.0" stroke-linecap="round"/>
+<text x="98.0" y="401.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">elbow-up solution</text>
+<line x1="58.0" y1="420.0" x2="88.0" y2="420.0" stroke="#e08a2c" stroke-width="6" stroke-opacity="0.55" stroke-linecap="round"/>
+<text x="98.0" y="425.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">elbow-down solution (also valid!)</text>
+<rect x="625" y="373" width="535" height="380" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="645.0" y="407.0" font-size="17" font-weight="bold" fill="#1f2328" text-anchor="start">Geometry → formulas</text>
+<text x="645.0" y="443.0" font-size="14.5" font-weight="bold" fill="#2c7be0" text-anchor="start">① Distance to target</text>
+<text x="645.0" y="466.0" font-size="14.5" font-weight="normal" fill="#1f2328" text-anchor="start">r² = x² + y²</text>
+<text x="645.0" y="499.0" font-size="14.5" font-weight="bold" fill="#2c7be0" text-anchor="start">② Law of cosines gives the elbow</text>
+<text x="645.0" y="522.0" font-size="14.5" font-weight="normal" fill="#1f2328" text-anchor="start">cos θ₂ = (r² − l₁² − l₂²) / (2 l₁ l₂)</text>
+<text x="645.0" y="555.0" font-size="14.5" font-weight="bold" fill="#2c7be0" text-anchor="start">③ Two signs → two solutions</text>
+<text x="645.0" y="578.0" font-size="14.5" font-weight="normal" fill="#1f2328" text-anchor="start">θ₂ = atan2(±√(1 − cos²θ₂), cos θ₂)</text>
+<text x="645.0" y="611.0" font-size="14.5" font-weight="bold" fill="#2c7be0" text-anchor="start">④ Shoulder = target angle − offset</text>
+<text x="645.0" y="634.0" font-size="14.5" font-weight="normal" fill="#1f2328" text-anchor="start">θ₁ = atan2(y, x) − atan2(l₂ sin θ₂, l₁ + l₂ cos θ₂)</text>
+<text x="645.0" y="678.0" font-size="13.5" font-weight="normal" fill="#d62728" text-anchor="start">|cos θ₂| &gt; 1  →  target is outside the reachable ring:</text>
+<text x="645.0" y="698.0" font-size="13.5" font-weight="normal" fill="#d62728" text-anchor="start">no solution exists.</text>
+<text x="645.0" y="728.0" font-size="13.5" font-weight="normal" fill="#57606a" text-anchor="start" font-style="italic">Exact and instant, but only exists for simple geometries</text>
+<text x="645.0" y="746.0" font-size="13.5" font-weight="normal" fill="#57606a" text-anchor="start" font-style="italic">(e.g. 6-DOF arms with a spherical wrist).</text>
+<text x="40.0" y="810.0" font-size="21" font-weight="bold" fill="#2c7be0" text-anchor="start">3 · Numerical IK: iterate with the Jacobian (works for any arm)</text>
+<rect x="40" y="832" width="204" height="104" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="54.0" y="862.0" font-size="15.5" font-weight="bold" fill="#1f2328" text-anchor="start">① Initial guess</text>
+<text x="54.0" y="890.0" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">q₀ = current pose</text>
+<text x="54.0" y="912.0" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">(warm start)</text>
+<line x1="246.0" y1="884.0" x2="265.0" y2="884.0" stroke="#57606a" stroke-width="2.2" stroke-opacity="1.0" stroke-linecap="round" marker-end="url(#ah)"/>
+<rect x="269" y="832" width="204" height="104" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="283.0" y="862.0" font-size="15.5" font-weight="bold" fill="#1f2328" text-anchor="start">② Forward kinematics</text>
+<text x="283.0" y="890.0" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">x = f(q)</text>
+<text x="283.0" y="912.0" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">where is the hand now?</text>
+<line x1="475.0" y1="884.0" x2="494.0" y2="884.0" stroke="#57606a" stroke-width="2.2" stroke-opacity="1.0" stroke-linecap="round" marker-end="url(#ah)"/>
+<rect x="498" y="832" width="204" height="104" rx="10" fill="#f6f8fa" stroke="#2ca02c" stroke-width="1.5"/>
+<text x="512.0" y="862.0" font-size="15.5" font-weight="bold" fill="#1f2328" text-anchor="start">③ Error</text>
+<text x="512.0" y="890.0" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">e = x* − f(q)</text>
+<text x="512.0" y="912.0" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">|e| &lt; tol ?  → done ✓</text>
+<line x1="704.0" y1="884.0" x2="723.0" y2="884.0" stroke="#57606a" stroke-width="2.2" stroke-opacity="1.0" stroke-linecap="round" marker-end="url(#ah)"/>
+<rect x="727" y="832" width="204" height="104" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="741.0" y="862.0" font-size="15.5" font-weight="bold" fill="#1f2328" text-anchor="start">④ Jacobian</text>
+<text x="741.0" y="890.0" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">J = ∂f/∂q</text>
+<text x="741.0" y="912.0" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">how each joint moves x</text>
+<line x1="933.0" y1="884.0" x2="952.0" y2="884.0" stroke="#57606a" stroke-width="2.2" stroke-opacity="1.0" stroke-linecap="round" marker-end="url(#ah)"/>
+<rect x="956" y="832" width="204" height="104" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="970.0" y="862.0" font-size="15.5" font-weight="bold" fill="#1f2328" text-anchor="start">⑤ Step &amp; update</text>
+<text x="970.0" y="890.0" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">Δq = J⁺ e   (see table)</text>
+<text x="970.0" y="912.0" font-size="14" font-weight="normal" fill="#1f2328" text-anchor="start">q ← q + Δq</text>
+<path d="M1058.0,938 L1058.0,964 L371.0,964 L371.0,942" fill="none" stroke="#2c7be0" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#ah)"/>
+<text x="714.5" y="984.0" font-size="13.5" font-weight="normal" fill="#2c7be0" text-anchor="middle" font-style="italic">repeat until the error is small (typically 5–50 iterations)</text>
+<rect x="40" y="1009" width="1120" height="250" rx="10" fill="#fbfcfd" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="60.0" y="1041.0" font-size="17" font-weight="bold" fill="#1f2328" text-anchor="start">What the Jacobian means</text>
+<text x="60.0" y="1071.0" font-size="14.5" font-weight="normal" fill="#1f2328" text-anchor="start">J maps small joint motions to small hand motions:  Δx ≈ J(q) Δq.</text>
+<text x="60.0" y="1095.0" font-size="14.5" font-weight="normal" fill="#1f2328" text-anchor="start">For a revolute joint i, column i of J is  ẑ × (p_tip − p_i):</text>
+<text x="60.0" y="1119.0" font-size="14.5" font-weight="normal" fill="#1f2328" text-anchor="start">turning joint i swings the tip perpendicular to the line joint→tip,</text>
+<text x="60.0" y="1143.0" font-size="14.5" font-weight="normal" fill="#1f2328" text-anchor="start">faster the farther away the tip is.</text>
+<text x="60.0" y="1167.0" font-size="14.5" font-weight="normal" fill="#1f2328" text-anchor="start">IK inverts this local, linear map:  Δq ≈ J⁻¹ Δx, and repeats</text>
+<text x="60.0" y="1191.0" font-size="14.5" font-weight="normal" fill="#1f2328" text-anchor="start">because the map changes as the arm moves.</text>
+<text x="60.0" y="1231.0" font-size="13.5" font-weight="normal" fill="#8250df" text-anchor="start">Redundant arm (n joints &gt; task dims): J is wide → infinitely many Δq;</text>
+<text x="60.0" y="1249.0" font-size="13.5" font-weight="normal" fill="#8250df" text-anchor="start">J⁺ picks the smallest one, and the null space can serve secondary goals.</text>
+<line x1="800.0" y1="1221.0" x2="879.8" y2="1191.9" stroke="#57606a" stroke-width="6" stroke-opacity="1.0" stroke-linecap="round"/>
+<line x1="879.8" y1="1191.9" x2="913.7" y2="1132.9" stroke="#57606a" stroke-width="6" stroke-opacity="1.0" stroke-linecap="round"/>
+<line x1="913.7" y1="1132.9" x2="909.6" y2="1082.0" stroke="#57606a" stroke-width="6" stroke-opacity="1.0" stroke-linecap="round"/>
+<circle cx="800.0" cy="1221.0" r="6.5" fill="#fff" stroke="#57606a" stroke-width="2.5" opacity="1.0"/>
+<circle cx="879.8" cy="1191.9" r="6.5" fill="#fff" stroke="#57606a" stroke-width="2.5" opacity="1.0"/>
+<circle cx="913.7" cy="1132.9" r="6.5" fill="#fff" stroke="#57606a" stroke-width="2.5" opacity="1.0"/>
+<circle cx="909.6" cy="1082.0" r="5.0" fill="#57606a" stroke="none" stroke-width="1.5" opacity="1.0"/>
+<line x1="800.0" y1="1221.0" x2="909.6" y2="1082.0" stroke="#d62728" stroke-width="1.3" stroke-opacity="0.8" stroke-linecap="round" stroke-dasharray="6 5"/>
+<line x1="909.6" y1="1082.0" x2="856.8" y2="1040.4" stroke="#d62728" stroke-width="3" stroke-opacity="1.0" stroke-linecap="round" marker-end="url(#ah)"/>
+<text x="796.8" y="1036.4" font-size="13" font-weight="bold" fill="#d62728" text-anchor="start">col 1</text>
+<line x1="879.8" y1="1191.9" x2="909.6" y2="1082.0" stroke="#e08a2c" stroke-width="1.3" stroke-opacity="0.8" stroke-linecap="round" stroke-dasharray="6 5"/>
+<line x1="909.6" y1="1082.0" x2="867.9" y2="1070.7" stroke="#e08a2c" stroke-width="3" stroke-opacity="1.0" stroke-linecap="round" marker-end="url(#ah)"/>
+<text x="807.9" y="1066.7" font-size="13" font-weight="bold" fill="#e08a2c" text-anchor="start">col 2</text>
+<line x1="913.7" y1="1132.9" x2="909.6" y2="1082.0" stroke="#2ca02c" stroke-width="1.3" stroke-opacity="0.8" stroke-linecap="round" stroke-dasharray="6 5"/>
+<line x1="909.6" y1="1082.0" x2="890.3" y2="1083.6" stroke="#2ca02c" stroke-width="3" stroke-opacity="1.0" stroke-linecap="round" marker-end="url(#ah)"/>
+<text x="830.3" y="1079.6" font-size="13" font-weight="bold" fill="#2ca02c" text-anchor="start">col 3</text>
+<text x="790.0" y="1247.0" font-size="12.5" font-weight="normal" fill="#57606a" text-anchor="start" font-style="italic">tip velocity from each joint = columns of J</text>
+<text x="40.0" y="1314.0" font-size="21" font-weight="bold" fill="#2c7be0" text-anchor="start">4 · Why IK is tricky</text>
+<rect x="40" y="1332" width="265" height="150" rx="10" fill="#fff" stroke="#d62728" stroke-width="2"/>
+<text x="56.0" y="1360.0" font-size="16" font-weight="bold" fill="#d62728" text-anchor="start">No solution</text>
+<text x="56.0" y="1386.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">Target outside the workspace</text>
+<text x="56.0" y="1406.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">(too far / too close).</text>
+<text x="56.0" y="1426.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">Best effort: get as close as</text>
+<text x="56.0" y="1446.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">possible (damped LS does).</text>
+<rect x="325" y="1332" width="265" height="150" rx="10" fill="#fff" stroke="#e08a2c" stroke-width="2"/>
+<text x="341.0" y="1360.0" font-size="16" font-weight="bold" fill="#e08a2c" text-anchor="start">Multiple solutions</text>
+<text x="341.0" y="1386.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">Elbow up / down, wrist flip.</text>
+<text x="341.0" y="1406.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">6-DOF arm: up to 8–16.</text>
+<text x="341.0" y="1426.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">Choose: closest to current q,</text>
+<text x="341.0" y="1446.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">within joint limits.</text>
+<rect x="610" y="1332" width="265" height="150" rx="10" fill="#fff" stroke="#8250df" stroke-width="2"/>
+<text x="626.0" y="1360.0" font-size="16" font-weight="bold" fill="#8250df" text-anchor="start">Infinite solutions</text>
+<text x="626.0" y="1386.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">Redundant arms (7-DOF, snakes).</text>
+<text x="626.0" y="1406.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">Use extra freedom for</text>
+<text x="626.0" y="1426.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">obstacle / limit avoidance</text>
+<text x="626.0" y="1446.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">via null-space motion.</text>
+<rect x="895" y="1332" width="265" height="150" rx="10" fill="#fff" stroke="#2c7be0" stroke-width="2"/>
+<text x="911.0" y="1360.0" font-size="16" font-weight="bold" fill="#2c7be0" text-anchor="start">Singularities</text>
+<text x="911.0" y="1386.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">Arm fully stretched / folded:</text>
+<text x="911.0" y="1406.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">J loses rank, J⁻¹ → ∞,</text>
+<text x="911.0" y="1426.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">joints spin wildly.</text>
+<text x="911.0" y="1446.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">Fix: damping λ in J⁺.</text>
+<text x="40.0" y="1537.0" font-size="21" font-weight="bold" fill="#2c7be0" text-anchor="start">5 · Choosing an IK method</text>
+<rect x="40" y="1557" width="1120" height="266" rx="8" fill="#fff" stroke="#d0d7de" stroke-width="1.5"/>
+<rect x="40" y="1557" width="1120" height="38" rx="8" fill="#eaeef2"/>
+<rect x="40" y="1709" width="1120" height="38" fill="#e7f0fc" stroke="#2c7be0" stroke-width="2"/>
+<text x="52.0" y="1582.0" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">Method</text>
+<text x="242.0" y="1582.0" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">Update rule</text>
+<text x="542.0" y="1582.0" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">Speed / convergence</text>
+<text x="742.0" y="1582.0" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">Near singularities</text>
+<text x="932.0" y="1582.0" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">Best for</text>
+<text x="52.0" y="1620.0" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">Analytic</text>
+<text x="242.0" y="1620.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">closed-form geometry (sec. 2)</text>
+<text x="542.0" y="1620.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">instant, exact, all solutions</text>
+<text x="742.0" y="1620.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">explicitly handled</text>
+<text x="932.0" y="1620.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">2–3 link, 6-DOF spherical wrist</text>
+<line x1="40.0" y1="1633.0" x2="1160.0" y2="1633.0" stroke="#d0d7de" stroke-width="1" stroke-opacity="1.0" stroke-linecap="round"/>
+<text x="52.0" y="1658.0" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">Jacobian transpose</text>
+<text x="242.0" y="1658.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">Δq = α Jᵀ e</text>
+<text x="542.0" y="1658.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">cheap per step, slow (23 it*)</text>
+<text x="742.0" y="1658.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">stable</text>
+<text x="932.0" y="1658.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">simple / embedded</text>
+<line x1="40.0" y1="1671.0" x2="1160.0" y2="1671.0" stroke="#d0d7de" stroke-width="1" stroke-opacity="1.0" stroke-linecap="round"/>
+<text x="52.0" y="1696.0" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">Pseudo-inverse</text>
+<text x="242.0" y="1696.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">Δq = J⁺ e</text>
+<text x="542.0" y="1696.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">fast, quadratic (7 it*)</text>
+<text x="742.0" y="1696.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">unstable — blows up</text>
+<text x="932.0" y="1696.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">well-conditioned poses</text>
+<line x1="40.0" y1="1709.0" x2="1160.0" y2="1709.0" stroke="#d0d7de" stroke-width="1" stroke-opacity="1.0" stroke-linecap="round"/>
+<text x="52.0" y="1734.0" font-size="14" font-weight="bold" fill="#2c7be0" text-anchor="start">Damped least squares</text>
+<text x="242.0" y="1734.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">Δq = Jᵀ(JJᵀ + λ²I)⁻¹ e</text>
+<text x="542.0" y="1734.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">fast (7 it*)</text>
+<text x="742.0" y="1734.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">robust ✓</text>
+<text x="932.0" y="1734.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">general default for robots</text>
+<line x1="40.0" y1="1747.0" x2="1160.0" y2="1747.0" stroke="#d0d7de" stroke-width="1" stroke-opacity="1.0" stroke-linecap="round"/>
+<text x="52.0" y="1772.0" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">CCD</text>
+<text x="242.0" y="1772.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">rotate one joint at a time</text>
+<text x="542.0" y="1772.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">simple, medium (14 it*)</text>
+<text x="742.0" y="1772.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">stable</text>
+<text x="932.0" y="1772.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">animation, games, chains</text>
+<line x1="40.0" y1="1785.0" x2="1160.0" y2="1785.0" stroke="#d0d7de" stroke-width="1" stroke-opacity="1.0" stroke-linecap="round"/>
+<text x="52.0" y="1810.0" font-size="14" font-weight="bold" fill="#1f2328" text-anchor="start">Optimization (SQP, …)</text>
+<text x="242.0" y="1810.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">min ‖e‖² s.t. limits, collisions</text>
+<text x="542.0" y="1810.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">slower per solve</text>
+<text x="742.0" y="1810.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">robust</text>
+<text x="932.0" y="1810.0" font-size="13.5" font-weight="normal" fill="#1f2328" text-anchor="start">constraints &amp; extra objectives</text>
+<text x="40.0" y="1847.0" font-size="12.5" font-weight="normal" fill="#57606a" text-anchor="start" font-style="italic">* iterations to 1e-4 m on the 4-link example in examples/compare_solvers.py</text></svg>
